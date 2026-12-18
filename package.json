@@ -9,6 +9,7 @@
     "generate": "tsx src/generator/cli.ts"
   },
   "dependencies": {
+    "@types/node": "^22.10.0",
     "three": "^0.170.0"
   },
   "devDependencies": {

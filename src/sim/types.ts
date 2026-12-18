@@ -2,6 +2,7 @@ export type ActionType =
   | "LaneLeft"
   | "LaneRight"
   | "Jump"
+  | "DoubleJump"
   | "Duck"
   | "Attack"
   | "ChargedAttackRelease"
@@ -64,10 +65,10 @@ export interface GlobalConfig {
     singleJumpDuration: number;
     doubleJumpApexDelta: number;
     duckDuration: number;
-    attackHalfExtents: [number, number, number];
+    attackHalfExtents: number[];
     attackDuration: number;
     attackCooldown: number;
-    chargedHalfExtents: [number, number, number];
+    chargedHalfExtents: number[];
     chargeDuration: number;
     chargedActiveDuration: number;
     skyDiveSpeed: number;
