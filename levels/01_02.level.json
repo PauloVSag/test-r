@@ -1,0 +1,130 @@
+{
+  "version": 1,
+  "id": "01_02",
+  "world": 1,
+  "index": 2,
+  "difficulty": 1,
+  "size": {
+    "x": 3,
+    "y": 4,
+    "z": 140
+  },
+  "runSpeed": 8,
+  "seed": 538024488,
+  "generatorVersion": "0.1.0",
+  "worldFileVersion": 1,
+  "physicsVersion": 1,
+  "movingEnemyDirection": "TowardPlayer",
+  "coinMedalTarget": 25,
+  "obstacles": [
+    {
+      "id": 1,
+      "t": 1,
+      "x": 0,
+      "y": 1,
+      "z": 16
+    },
+    {
+      "id": 3,
+      "t": 1,
+      "x": 0,
+      "y": 1,
+      "z": 52
+    },
+    {
+      "id": 5,
+      "t": 1,
+      "x": 2,
+      "y": 1,
+      "z": 88
+    },
+    {
+      "id": 7,
+      "t": 1,
+      "x": 2,
+      "y": 1,
+      "z": 124
+    }
+  ],
+  "collectibles": [
+    {
+      "id": 2,
+      "kind": "coin",
+      "x": 0,
+      "y": 2.25,
+      "z": 19
+    },
+    {
+      "id": 9,
+      "kind": "letter",
+      "x": 0,
+      "y": 1,
+      "z": 39.25,
+      "index": 0
+    },
+    {
+      "id": 4,
+      "kind": "coin",
+      "x": 0,
+      "y": 2.25,
+      "z": 55
+    },
+    {
+      "id": 10,
+      "kind": "letter",
+      "x": 1,
+      "y": 1,
+      "z": 62.5,
+      "index": 1
+    },
+    {
+      "id": 11,
+      "kind": "letter",
+      "x": 2,
+      "y": 1,
+      "z": 85.5,
+      "index": 2
+    },
+    {
+      "id": 6,
+      "kind": "coin",
+      "x": 2,
+      "y": 2.25,
+      "z": 91
+    },
+    {
+      "id": 12,
+      "kind": "letter",
+      "x": 0,
+      "y": 1,
+      "z": 108.75,
+      "index": 3
+    },
+    {
+      "id": 8,
+      "kind": "coin",
+      "x": 2,
+      "y": 2.25,
+      "z": 127
+    }
+  ],
+  "validation": {
+    "passed": true,
+    "minReactionMs": 1483,
+    "solverVersion": "0.1.0",
+    "requiredActionCounts": {
+      "LaneLeft": 2,
+      "Jump": 1,
+      "LaneRight": 3
+    },
+    "medalsAchievable": {
+      "coin": false,
+      "letter": false,
+      "enemy": true,
+      "everything": false
+    },
+    "warnings": [
+      "featureFocus Jump used 1 times (expected >= 5)"
+    ]
+  }
+}

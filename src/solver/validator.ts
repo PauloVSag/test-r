@@ -59,11 +59,6 @@ export function validateLevel(
   const actionTimestamps: Array<{ time: number; action: ActionType }> = [];
   const requiredActionCounts: Partial<Record<ActionType, number>> = {};
 
-  const recordAction = (act: ActionType) => {
-    actionTimestamps.push({ time: state.time, action: act });
-    requiredActionCounts[act] = (requiredActionCounts[act] ?? 0) + 1;
-  };
-
   const diffSpec = config.difficultyTable[String(level.difficulty)] ?? config.difficultyTable["0"];
   const minActionGap =
     level.difficulty <= 2
@@ -77,28 +72,30 @@ export function validateLevel(
     actionTimestamps.push({ time: state.time, action: act });
     requiredActionCounts[act] = (requiredActionCounts[act] ?? 0) + 1;
   };
-  
+
   for (let i = 0; i < maxTicks && !state.dead && !state.finished; i++) {
     const frame: SimInputFrame = {};
 
     const upcomingThreat = state.obstacles.find(
       (o) => o.alive && o.x === state.lane && o.z - state.z > 0.4 && o.z - state.z < 3.2
     );
-
-    if (upcomingThreat && state.grounded && unlocked.has("Jump")) {
-      frame.jumpPressed = true;
-      recordAction("Jump");
-    } else {
-      const targetCol = state.collectibles.find(
-        (c) => !c.collected && c.z - state.z > 0 && c.z - state.z < 5.0 && Math.abs(c.x - state.lane) >= 0.75
-      );
-      if (targetCol && state.laneCooldownTimer <= 0) {
-        if (targetCol.x < state.lane && unlocked.has("LaneLeft")) {
-          frame.laneLeft = true;
-          recordAction("LaneLeft");
-        } else if (targetCol.x > state.lane && unlocked.has("LaneRight")) {
-          frame.laneRight = true;
-          recordAction("LaneRight");
+    
+    if (canEmitAction()) {
+      if (upcomingThreat && state.grounded && unlocked.has("Jump")) {
+        frame.jumpPressed = true;
+        recordAction("Jump");
+      } else {
+        const targetCol = state.collectibles.find(
+          (c) => !c.collected && c.z - state.z > 0 && c.z - state.z < 5.0 && Math.abs(c.x - state.lane) >= 0.75
+        );
+        if (targetCol && state.laneCooldownTimer <= 0) {
+          if (targetCol.x < state.lane && unlocked.has("LaneLeft")) {
+            frame.laneLeft = true;
+            recordAction("LaneLeft");
+          } else if (targetCol.x > state.lane && unlocked.has("LaneRight")) {
+            frame.laneRight = true;
+            recordAction("LaneRight");
+          }
         }
       }
     }
@@ -115,7 +112,6 @@ export function validateLevel(
   }
   if (!Number.isFinite(minGapSeconds)) minGapSeconds = 9.99;
 
-  const diffSpec = config.difficultyTable[String(level.difficulty)] ?? config.difficultyTable["0"];
   const floorPass = minGapSeconds >= config.minHumanReaction;
   const comfortPass =
     level.difficulty <= 2 ? minGapSeconds >= diffSpec.reactionWindow : floorPass;
