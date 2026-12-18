@@ -11,6 +11,7 @@ const timeEl = document.getElementById("time")!;
 const zposEl = document.getElementById("zpos")!;
 const coinsEl = document.getElementById("coins")!;
 const lettersEl = document.getElementById("letters")!;
+const levelNameEl = document.getElementById("levelName")!;
 
 function showError(err: unknown) {
   const msg = err instanceof Error ? err.message : String(err);
@@ -24,6 +25,7 @@ window.addEventListener("unhandledrejection", (e) => showError(e.reason));
 try {
   const config = globalConfig as unknown as GlobalConfig;
   const level = level0101 as LevelFile;
+  levelNameEl.textContent = level.id;
   const unlocked = computeUnlockedActions([world01 as WorldDefinition], level.world);
 
   const scene = new THREE.Scene();
@@ -118,8 +120,8 @@ try {
   // Keyboard input
   window.addEventListener("keydown", (e) => {
     if (e.repeat) return;
-    if (e.code === "KeyA" || e.code === "ArrowLeft") queued.laneLeft = true;
-    if (e.code === "KeyD" || e.code === "ArrowRight") queued.laneRight = true;
+    if (e.code === "KeyA" || e.code === "ArrowLeft") queued.laneRight = true;
+    if (e.code === "KeyD" || e.code === "ArrowRight") queued.laneLeft = true;
     if (e.code === "KeyW" || e.code === "Space") queued.jumpPressed = true;
     if (e.code === "KeyS" || e.code === "ArrowDown") queued.duckPressed = true;
     if (e.code === "KeyJ") queued.attackPressed = true;
@@ -177,8 +179,8 @@ try {
       }
 
       if (absX > absY) {
-        if (dx < 0) queued.laneLeft = true;
-        else queued.laneRight = true;
+        if (dx < 0) queued.laneRight = true;
+        else queued.laneLeft = true;
       } else {
         if (dy < 0) queued.jumpPressed = true;
         else queued.duckPressed = true;
