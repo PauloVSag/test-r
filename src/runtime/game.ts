@@ -7,6 +7,7 @@ import { GlobalConfig, LevelFile, ObstacleType, SimInputFrame, SimState, WorldDe
 import { computeUnlockedActions } from "../solver/validator";
 
 const statusEl = document.getElementById("status")!;
+const timeEl = document.getElementById("time")!;
 const zposEl = document.getElementById("zpos")!;
 const coinsEl = document.getElementById("coins")!;
 const lettersEl = document.getElementById("letters")!;
@@ -21,7 +22,7 @@ window.addEventListener("error", (e) => showError(e.error ?? e.message));
 window.addEventListener("unhandledrejection", (e) => showError(e.reason));
 
 try {
-  const config = globalConfig as GlobalConfig;
+  const config = globalConfig as unknown as GlobalConfig;
   const level = level0101 as LevelFile;
   const unlocked = computeUnlockedActions([world01 as WorldDefinition], level.world);
 
@@ -103,6 +104,18 @@ try {
   let chargeHeld = false;
   const queued: SimInputFrame = {};
 
+  function resetRun() {
+    simState = createInitialSimState(level, config);
+    chargeHeld = false;
+    queued.laneLeft = false;
+    queued.laneRight = false;
+    queued.jumpPressed = false;
+    queued.duckPressed = false;
+    queued.attackPressed = false;
+    queued.chargeReleased = false;
+  }
+
+  // Keyboard input
   window.addEventListener("keydown", (e) => {
     if (e.repeat) return;
     if (e.code === "KeyA" || e.code === "ArrowLeft") queued.laneLeft = true;
@@ -114,7 +127,7 @@ try {
       chargeHeld = true;
     }
     if (e.code === "KeyR") {
-      simState = createInitialSimState(level, config);
+      resetRun();
     }
   });
 
@@ -124,6 +137,55 @@ try {
       queued.chargeReleased = true;
     }
   });
+
+  // Mobile swipe & tap input
+  let touchStartX = 0;
+  let touchStartY = 0;
+  let touchActive = false;
+  const swipeThresholdPx = 28;
+
+  window.addEventListener(
+    "touchstart",
+    (e) => {
+      if (e.touches.length === 0) return;
+      if (simState.dead || simState.finished) {
+        resetRun();
+        return;
+      }
+      const t = e.touches[0];
+      touchStartX = t.clientX;
+      touchStartY = t.clientY;
+      touchActive = true;
+    },
+    { passive: true }
+  );
+
+  window.addEventListener(
+    "touchend",
+    (e) => {
+      if (!touchActive || e.changedTouches.length === 0) return;
+      touchActive = false;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - touchStartX;
+      const dy = t.clientY - touchStartY;
+      const absX = Math.abs(dx);
+      const absY = Math.abs(dy);
+
+      if (Math.max(absX, absY) < swipeThresholdPx) {
+        queued.attackPressed = true;
+        return;
+      }
+
+      if (absX > absY) {
+        if (dx < 0) queued.laneLeft = true;
+        else queued.laneRight = true;
+      } else {
+        if (dy < 0) queued.jumpPressed = true;
+        else queued.duckPressed = true;
+      }
+    },
+    { passive: true }
+  );
 
   let accumulator = 0;
   let lastTime = performance.now();
@@ -156,13 +218,16 @@ try {
       const mesh = collectibleMeshes.get(col.id);
       if (!mesh) continue;
       mesh.visible = !col.collected;
-      mesh.rotation.y += 0.04;
+      if (!col.collected) {
+        mesh.rotation.y += 0.04;
+      }
     }
 
     camera.position.set(simState.lane, simState.y + 4.5, simState.z - 7.5);
     camera.lookAt(simState.lane, simState.y + 1.0, simState.z + 8.0);
 
-    statusEl.textContent = simState.dead ? "Dead (Press R)" : simState.finished ? "Finished! (Press R)" : "Running";
+    statusEl.textContent = simState.dead ? "Dead (Tap or R)" : simState.finished ? "Finished! (Tap or R)" : "Running";
+    timeEl.textContent = `${simState.time.toFixed(1)}s`;
     zposEl.textContent = simState.z.toFixed(1);
     coinsEl.textContent = String(simState.coinsCollected);
     lettersEl.textContent = `${simState.lettersCollected.length}/4`;

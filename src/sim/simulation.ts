@@ -341,7 +341,7 @@ export function stepSimulation(
     }
 
     if (obs.t === ObstacleType.Wall) {
-      if (playerMaxY > obs.y && playerMinY < topSurfaceY) {
+      if (playerMaxY >= obs.y && playerMinY < topSurfaceY) {
         next.z = Math.min(next.z, obsMinZ - pCfg.depth * 0.5);
         if (next.skyDiving) {
           next.skyDiving = false;

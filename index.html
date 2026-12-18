@@ -2,18 +2,40 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <title>3D Runner — Mechanic Testbed</title>
     <style>
-      html, body { margin: 0; padding: 0; overflow: hidden; background: #111318; color: #f3f4f6; font-family: system-ui, sans-serif; }
-      #hud { position: fixed; top: 12px; left: 12px; background: rgba(0, 0, 0, 0.65); padding: 10px 14px; border-radius: 8px; font-size: 13px; line-height: 1.5; }
+      html, body {
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        background: #111318;
+        color: #f3f4f6;
+        font-family: system-ui, sans-serif;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      #hud {
+        position: fixed;
+        top: 12px;
+        left: 12px;
+        z-index: 1;
+        background: rgba(0, 0, 0, 0.7);
+        padding: 10px 14px;
+        border-radius: 8px;
+        font-size: 13px;
+        line-height: 1.5;
+        max-width: calc(100vw - 24px);
+      }
     </style>
   </head>
   <body>
     <div id="hud">
-      <div><strong>Status:</strong> <span id="status">Ready</span></div>
+      <div><strong>Status:</strong> <span id="status">Ready</span> | <strong>Time:</strong> <span id="time">0.0s</span></div>
       <div><strong>Pos Z:</strong> <span id="zpos">0.0</span> | <strong>Coins:</strong> <span id="coins">0</span> | <strong>Letters:</strong> <span id="letters">0/4</span></div>
-      <div style="opacity:0.8">A/D or Left/Right: Lane | W/Space: Jump/Double Jump | S/Down: Duck/Sky Dive | J: Attack | K: Hold Charged Attack | R: Restart</div>
+      <div style="opacity:0.8">Keys: A/D or Left/Right Lane, W/Space Jump, S/Down Duck, J Attack, K Hold Charged, R Restart</div>
+      <div style="opacity:0.8">Touch: Swipe Left/Right Lane, Swipe Up Jump, Swipe Down Duck, Tap Attack</div>
     </div>
     <script type="module" src="./src/runtime/game.ts"></script>
   </body>
