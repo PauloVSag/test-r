@@ -1,0 +1,42 @@
+{
+  "physicsVersion": 1,
+  "fixedTimestep": 0.016666666666666666,
+  "inputBufferSeconds": 0.15,
+  "leadInSeconds": 2.0,
+  "pickupRadius": 0.4,
+  "collectibleStep": 0.25,
+  "minHumanReaction": 0.30,
+  "player": {
+    "width": 0.6,
+    "depth": 0.6,
+    "height": 1.0,
+    "duckHeight": 0.5,
+    "laneCooldown": 0.10,
+    "singleJumpApexDelta": 1.5,
+    "singleJumpDuration": 0.70,
+    "doubleJumpApexDelta": 1.25,
+    "duckDuration": 0.70,
+    "attackHalfExtents": [0.5, 0.5, 1.0],
+    "attackDuration": 0.40,
+    "attackCooldown": 0.10,
+    "chargedHalfExtents": [1.0, 1.0, 2.0],
+    "chargeDuration": 1.0,
+    "chargedActiveDuration": 0.60,
+    "skyDiveSpeed": 30.0
+  },
+  "movingEnemy": {
+    "speed": 1.0,
+    "patrolRange": 3.0
+  },
+  "difficultyTable": {
+    "0": { "reactionWindow": 1.20, "comboMin": 1, "comboMax": 1, "restGap": 4.0 },
+    "1": { "reactionWindow": 1.00, "comboMin": 1, "comboMax": 2, "restGap": 3.5 },
+    "2": { "reactionWindow": 0.85, "comboMin": 2, "comboMax": 3, "restGap": 3.0 },
+    "3": { "reactionWindow": 0.75, "comboMin": 2, "comboMax": 4, "restGap": 2.6 },
+    "4": { "reactionWindow": 0.65, "comboMin": 3, "comboMax": 5, "restGap": 2.2 },
+    "5": { "reactionWindow": 0.55, "comboMin": 3, "comboMax": 6, "restGap": 1.9 },
+    "6": { "reactionWindow": 0.48, "comboMin": 4, "comboMax": 7, "restGap": 1.6 },
+    "7": { "reactionWindow": 0.42, "comboMin": 4, "comboMax": 8, "restGap": 1.4 },
+    "8": { "reactionWindow": 0.36, "comboMin": 5, "comboMax": 10, "restGap": 1.2 }
+  }
+}

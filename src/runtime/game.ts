@@ -1,0 +1,175 @@
+import * as THREE from "three";
+import globalConfig from "../../config/global.config.json";
+import level0101 from "../../levels/01_01.level.json";
+import world01 from "../../config/world_01.json";
+import { createInitialSimState, stepSimulation } from "../sim/simulation";
+import { GlobalConfig, LevelFile, ObstacleType, SimInputFrame, SimState, WorldDefinition } from "../sim/types";
+import { computeUnlockedActions } from "../solver/validator";
+
+const config = globalConfig as GlobalConfig;
+const level = level0101 as LevelFile;
+const unlocked = computeUnlockedActions([world01 as WorldDefinition], level.world);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x111318);
+
+const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 400);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+const dirLight = new THREE.DirectionalLight(0xffffff, 1.0);
+dirLight.position.set(10, 25, -10);
+scene.add(dirLight);
+
+const floorGeo = new THREE.BoxGeometry(level.size.x, 0.2, level.size.z + 20);
+const floorMat = new THREE.MeshStandardMaterial({ color: 0x262b36 });
+const floorMesh = new THREE.Mesh(floorGeo, floorMat);
+floorMesh.position.set((level.size.x - 1) * 0.5, -0.1, (level.size.z + 20) * 0.5 - 10);
+scene.add(floorMesh);
+
+const finishMesh = new THREE.Mesh(
+  new THREE.BoxGeometry(level.size.x, 0.4, 0.5),
+  new THREE.MeshStandardMaterial({ color: 0x22c55e })
+);
+finishMesh.position.set((level.size.x - 1) * 0.5, 0.2, level.size.z);
+scene.add(finishMesh);
+
+const playerMesh = new THREE.Mesh(
+  new THREE.BoxGeometry(config.player.width, config.player.height, config.player.depth),
+  new THREE.MeshStandardMaterial({ color: 0x38bdf8 })
+);
+scene.add(playerMesh);
+
+const attackBoxMesh = new THREE.Mesh(
+  new THREE.BoxGeometry(1, 1, 2),
+  new THREE.MeshBasicMaterial({ color: 0xfacc15, wireframe: true })
+);
+attackBoxMesh.visible = false;
+scene.add(attackBoxMesh);
+
+const obstacleMeshes = new Map<number, THREE.Mesh>();
+for (const obs of level.obstacles) {
+  const id = obs.id ?? 0;
+  const color = obs.t === ObstacleType.Wall ? 0xef4444 : 0xf97316;
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.0, 0.9), new THREE.MeshStandardMaterial({ color }));
+  mesh.position.set(obs.x, obs.y + 0.5, obs.z);
+  scene.add(mesh);
+  obstacleMeshes.set(id, mesh);
+}
+
+const collectibleMeshes = new Map<number, THREE.Mesh>();
+for (const col of level.collectibles) {
+  const id = col.id ?? 0;
+  const isLetter = col.kind === "letter";
+  const mesh = new THREE.Mesh(
+    new THREE.BoxGeometry(isLetter ? 0.55 : 0.35, isLetter ? 0.55 : 0.35, isLetter ? 0.55 : 0.35),
+    new THREE.MeshStandardMaterial({ color: isLetter ? 0xc084fc : 0xfbbf24 })
+  );
+  mesh.position.set(col.x, col.y, col.z);
+  scene.add(mesh);
+  collectibleMeshes.set(id, mesh);
+}
+
+let simState: SimState = createInitialSimState(level, config);
+let chargeHeld = false;
+const queued: SimInputFrame = {};
+
+window.addEventListener("keydown", (e) => {
+  if (e.repeat) return;
+  if (e.code === "KeyA" || e.code === "ArrowLeft") queued.laneLeft = true;
+  if (e.code === "KeyD" || e.code === "ArrowRight") queued.laneRight = true;
+  if (e.code === "KeyW" || e.code === "Space") queued.jumpPressed = true;
+  if (e.code === "KeyS" || e.code === "ArrowDown") queued.duckPressed = true;
+  if (e.code === "KeyJ") queued.attackPressed = true;
+  if (e.code === "KeyK") {
+    chargeHeld = true;
+  }
+  if (e.code === "KeyR") {
+    simState = createInitialSimState(level, config);
+  }
+});
+
+window.addEventListener("keyup", (e) => {
+  if (e.code === "KeyK") {
+    chargeHeld = false;
+    queued.chargeReleased = true;
+  }
+});
+
+const statusEl = document.getElementById("status")!;
+const zposEl = document.getElementById("zpos")!;
+const coinsEl = document.getElementById("coins")!;
+const lettersEl = document.getElementById("letters")!;
+
+let accumulator = 0;
+let lastTime = performance.now();
+
+function renderSync() {
+  const h = simState.duckTimer > 0 ? config.player.duckHeight : config.player.height;
+  playerMesh.scale.set(1, h / config.player.height, 1);
+  playerMesh.position.set(simState.lane, simState.y + h * 0.5, simState.z);
+
+  if (simState.attackTimer > 0) {
+    attackBoxMesh.visible = true;
+    attackBoxMesh.scale.set(1, 1, 2);
+    attackBoxMesh.position.set(simState.lane, simState.y + h * 0.5, simState.z + 1.0);
+  } else if (simState.chargedActiveTimer > 0) {
+    attackBoxMesh.visible = true;
+    attackBoxMesh.scale.set(2, 2, 4);
+    attackBoxMesh.position.set(simState.lane, simState.y + h * 0.5, simState.z + 1.0);
+  } else {
+    attackBoxMesh.visible = false;
+  }
+
+  for (const obs of simState.obstacles) {
+    const mesh = obstacleMeshes.get(obs.id);
+    if (!mesh) continue;
+    mesh.visible = obs.alive;
+    mesh.position.z = obs.z;
+  }
+
+  for (const col of simState.collectibles) {
+    const mesh = collectibleMeshes.get(col.id);
+    if (!mesh) continue;
+    mesh.visible = !col.collected;
+    mesh.rotation.y += 0.04;
+  }
+
+  camera.position.set(simState.lane, simState.y + 4.5, simState.z - 7.5);
+  camera.lookAt(simState.lane, simState.y + 1.0, simState.z + 8.0);
+
+  statusEl.textContent = simState.dead ? "Dead (Press R)" : simState.finished ? "Finished! (Press R)" : "Running";
+  zposEl.textContent = simState.z.toFixed(1);
+  coinsEl.textContent = String(simState.coinsCollected);
+  lettersEl.textContent = `${simState.lettersCollected.length}/4`;
+}
+
+function loop(now: number) {
+  const frameDt = Math.min((now - lastTime) / 1000, 0.25);
+  lastTime = now;
+  accumulator += frameDt;
+
+  while (accumulator >= config.fixedTimestep) {
+    const frameInput: SimInputFrame = {
+      ...queued,
+      chargeHeld
+    };
+    queued.laneLeft = false;
+    queued.laneRight = false;
+    queued.jumpPressed = false;
+    queued.duckPressed = false;
+    queued.attackPressed = false;
+    queued.chargeReleased = false;
+
+    simState = stepSimulation(simState, frameInput, level, config, unlocked);
+    accumulator -= config.fixedTimestep;
+  }
+
+  renderSync();
+  renderer.render(scene, camera);
+  requestAnimationFrame(loop);
+}
+
+requestAnimationFrame(loop);

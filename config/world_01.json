@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": 1,
+  "name": "Sunlit Lanes",
+  "theme": "sunlit_lanes",
+  "newActions": ["LaneLeft", "LaneRight", "Jump"],
+  "levelDefaults": {
+    "lanes": 3,
+    "height": 4,
+    "length": 140,
+    "runSpeed": 8.0,
+    "movingEnemyDirection": "TowardPlayer"
+  },
+  "levels": [
+    {
+      "id": "01_01",
+      "difficulty": 0,
+      "coinMedalTarget": 20,
+      "featureFocus": { "action": "Jump", "minUses": 3 }
+    },
+    {
+      "id": "01_02",
+      "difficulty": 1,
+      "coinMedalTarget": 25,
+      "featureFocus": { "action": "Jump", "minUses": 5 }
+    }
+  ]
+}
